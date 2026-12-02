@@ -244,7 +244,9 @@ public class DumpProfileReader {
         JsonNode node;
         try {
             LOG.debug("loading JSON file: {}", url); //$NON-NLS-1$
-            node = objectMapper.readTree(url);
+            try (var input = url.openStream()) {
+                node = objectMapper.readTree(input);
+            }
         } catch (FileNotFoundException e) {
             LOG.debug("exception was occurred in loadFromUrl", e); //$NON-NLS-1$
             throw new ProfileException(ProfileDiagnosticCode.PROFILE_NOT_FOUND, List.of(url));
@@ -297,8 +299,7 @@ public class DumpProfileReader {
             .ifPresent(profile::withDescription);
 
         // localized descriptions
-        for (var iter = node.fields(); iter.hasNext();) {
-            var pair = iter.next();
+        for (var pair : node.properties()) {
             var fieldName = pair.getKey();
             var fieldNode = pair.getValue();
             if (fieldName.length() > FIELD_PREFIX_LOCALIZED_DESCRIPTION.length()
