@@ -10,7 +10,7 @@ dependencies {
     api 'com.google.code.findbugs:jsr305:3.0.2'
     api 'org.slf4j:slf4j-api:1.7.36'
 
-    implementation 'org.jline:jline:3.30.5'
+    implementation 'org.jline:jline:3.30.17'
 
     compileOnly 'com.github.spotbugs:spotbugs-annotations:4.7.1'
 
