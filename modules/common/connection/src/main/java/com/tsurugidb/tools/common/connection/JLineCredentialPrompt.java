@@ -24,6 +24,7 @@ import javax.annotation.Nonnull;
 
 import org.jline.reader.LineReader;
 import org.jline.reader.UserInterruptException;
+import org.jline.terminal.Terminal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -78,7 +79,14 @@ public class JLineCredentialPrompt implements CredentialPrompt {
     @Override
     public Optional<String> getPassword() throws IOException {
         try {
-            var line = lineReader.readLine("password: ", '*');
+            String line;
+            if (isDumbTerminal(lineReader.getTerminal())) {
+                // JLine starts a thread that keeps rewriting the prompt to mask the input on dumb terminals,
+                // and the thread is not stopped if the terminal size is 0x0 (e.g. stdin is piped and stdout is redirected).
+                line = lineReader.readLine("password: ");
+            } else {
+                line = lineReader.readLine("password: ", '*');
+            }
             return Optional.of(line);
         } catch (UserInterruptException e) {
             LOG.debug("password input was canceled", e); //$NON-NLS-1$
@@ -86,6 +94,11 @@ public class JLineCredentialPrompt implements CredentialPrompt {
         } catch (IOError e) {
             throw rethrow(e);
         }
+    }
+
+    private static boolean isDumbTerminal(Terminal terminal) {
+        String type = terminal.getType();
+        return Terminal.TYPE_DUMB.equals(type) || Terminal.TYPE_DUMB_COLOR.equals(type);
     }
 
     private static IOError rethrow(IOError e) throws IOException {

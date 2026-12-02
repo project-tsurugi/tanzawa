@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import org.jline.reader.LineReader;
 import org.jline.reader.UserInterruptException;
+import org.jline.terminal.Terminal;
 import org.junit.jupiter.api.Test;
 
 class JLineCredentialPromptTest {
@@ -80,7 +81,7 @@ class JLineCredentialPromptTest {
 
     @Test
     void getPassword() throws Exception {
-        LineReader reader = mock(LineReader.class);
+        LineReader reader = mockReader("xterm");
         doReturn("pass1").when(reader).readLine(anyString(), anyChar());
         var prompt = new JLineCredentialPrompt(reader);
 
@@ -90,7 +91,7 @@ class JLineCredentialPromptTest {
 
     @Test
     void getPassword_empty() throws Exception {
-        LineReader reader = mock(LineReader.class);
+        LineReader reader = mockReader("xterm");
         doReturn("").when(reader).readLine(anyString(), anyChar());
         var prompt = new JLineCredentialPrompt(reader);
 
@@ -100,7 +101,7 @@ class JLineCredentialPromptTest {
 
     @Test
     void getPassword_ioerror() throws Exception {
-        LineReader reader = mock(LineReader.class);
+        LineReader reader = mockReader("xterm");
         doThrow(new IOError(new IOException())).when(reader).readLine(anyString(), anyChar());
         var prompt = new JLineCredentialPrompt(reader);
 
@@ -109,11 +110,41 @@ class JLineCredentialPromptTest {
 
     @Test
     void getPassword_interrupted() throws Exception {
-        LineReader reader = mock(LineReader.class);
+        LineReader reader = mockReader("xterm");
         doThrow(new UserInterruptException("")).when(reader).readLine(anyString(), anyChar());
         var prompt = new JLineCredentialPrompt(reader);
 
         var result = prompt.getPassword();
         assertEquals(Optional.empty(), result);
+    }
+
+    @Test
+    void getPassword_dumb() throws Exception {
+        LineReader reader = mockReader(Terminal.TYPE_DUMB);
+        doReturn("pass1").when(reader).readLine(anyString());
+        var prompt = new JLineCredentialPrompt(reader);
+
+        var result = prompt.getPassword();
+        assertEquals(Optional.of("pass1"), result);
+        verify(reader, never()).readLine(anyString(), anyChar());
+    }
+
+    @Test
+    void getPassword_dumb_color() throws Exception {
+        LineReader reader = mockReader(Terminal.TYPE_DUMB_COLOR);
+        doReturn("pass1").when(reader).readLine(anyString());
+        var prompt = new JLineCredentialPrompt(reader);
+
+        var result = prompt.getPassword();
+        assertEquals(Optional.of("pass1"), result);
+        verify(reader, never()).readLine(anyString(), anyChar());
+    }
+
+    private static LineReader mockReader(String terminalType) {
+        Terminal terminal = mock(Terminal.class);
+        doReturn(terminalType).when(terminal).getType();
+        LineReader reader = mock(LineReader.class);
+        doReturn(terminal).when(reader).getTerminal();
+        return reader;
     }
 }
