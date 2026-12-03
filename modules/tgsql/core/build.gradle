@@ -1,6 +1,6 @@
 plugins {
     id 'tanzawa.libs-conventions'
-    id "org.xbib.gradle.plugin.jflex" version "1.4.0"
+    id "org.xbib.gradle.plugin.jflex" version "1.7.0"
 }
 
 dependencies {
@@ -16,14 +16,6 @@ dependencies {
 
     testImplementation 'org.slf4j:slf4j-simple:1.7.36'
     testImplementation testFixtures("com.tsurugidb.tsubakuro:tsubakuro-session:${tsubakuroVersion}")
-}
-
-sourceSets {
-    main {
-        java {
-            srcDir "$buildDir/generated/sources/jflex"
-        }
-    }
 }
 
 checkstyleMain {
