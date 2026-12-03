@@ -39,15 +39,3 @@ test {
     systemProperty 'org.slf4j.simpleLogger.defaultLogLevel', findProperty('test.logLevel') ?: 'warn'
     systemProperty 'tanzawa.dot', findProperty('tanzawa.dot') ?: ''
 }
-
-tasks.licenseMain {
-    dependsOn 'generateJflex'
-}
-
-tasks.licenseFormatMain {
-    dependsOn 'generateJflex'
-}
-
-license {
-    exclude '**/SqlScannerFlex.java'
-}
