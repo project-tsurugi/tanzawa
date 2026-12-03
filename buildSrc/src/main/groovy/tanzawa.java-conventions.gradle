@@ -13,7 +13,7 @@ if (hasProperty('mavenLocal')) {
 } else {
     repositories {
         maven {
-            url 'https://central.sonatype.com/repository/maven-snapshots/'
+            url = 'https://central.sonatype.com/repository/maven-snapshots/'
             content {
                 includeGroupByRegex 'com\\.tsurugidb.*'
             }
@@ -41,12 +41,17 @@ dependencies {
 }
 
 checkstyle {
+    toolVersion = '9.3'
     def confDir = 'buildSrc/src/main/resources'
     configFile = rootProject.file("$confDir/checkstyle.xml")
     configProperties.suppressionFile = rootProject.file("$confDir/checkstyle-suppressions.xml")
     if ('strict' == findProperty('checkMode')) {
         maxWarnings = 0
     }
+}
+
+spotbugs {
+    toolVersion = '4.8.2'
 }
 
 spotbugsMain {
@@ -83,9 +88,9 @@ tasks.named('test') {
     useJUnitPlatform()
 
     testLogging {
-        showStandardStreams true
+        showStandardStreams = true
         events 'started', 'skipped', 'passed', 'failed'
-        exceptionFormat 'full'
+        exceptionFormat = 'full'
     }
 }
 
@@ -100,7 +105,7 @@ task showTsubakuroManifest {
 }
 
 task writeVersion(type: WriteProperties) {
-    description 'generate version file to META-INF/tsurugidb/{project.name}.properties'
+    description = 'generate version file to META-INF/tsurugidb/{project.name}.properties'
     inputs.property('Build-Revision', buildRevision)
     destinationFile = file("${project.buildDir}/generated/version/META-INF/tsurugidb/${project.qualifiedProjectName}.properties")
     properties (
@@ -123,7 +128,7 @@ tasks.withType(Tar) { task ->
 
 license {
     def confDir = 'buildSrc/src/main/resources'
-    header rootProject.file("$confDir/source-header.txt")
+    header = rootProject.file("$confDir/source-header.txt")
     mapping('java', 'SLASHSTAR_STYLE')
     include('**/*.java')
 }
