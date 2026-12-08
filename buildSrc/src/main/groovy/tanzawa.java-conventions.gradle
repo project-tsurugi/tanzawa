@@ -41,17 +41,12 @@ dependencies {
 }
 
 checkstyle {
-    toolVersion = '9.3'
     def confDir = 'buildSrc/src/main/resources'
     configFile = rootProject.file("$confDir/checkstyle.xml")
     configProperties.suppressionFile = rootProject.file("$confDir/checkstyle-suppressions.xml")
     if ('strict' == findProperty('checkMode')) {
         maxWarnings = 0
     }
-}
-
-spotbugs {
-    toolVersion = '4.8.2'
 }
 
 spotbugsMain {
