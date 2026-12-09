@@ -139,10 +139,10 @@ public class StoreCommand extends SpecialCommand {
             ABSOLUTE, FROM_START, FROM_END
         }
 
-        public String objectPrefix;
-        public NumberType objectNumberType = NumberType.ABSOLUTE;
-        public int objectNumber;
-        public String destination;
+        String objectPrefix;
+        NumberType objectNumberType = NumberType.ABSOLUTE;
+        int objectNumber;
+        String destination;
 
         public String objectName() {
             return objectPrefix + "@" + ((objectNumberType == NumberType.FROM_START) ? "^" : (objectNumberType == NumberType.FROM_END) ? "$" : "") + objectNumber;
