@@ -53,8 +53,6 @@ import com.tsurugidb.tgsql.core.model.Statement;
 import com.tsurugidb.tsubakuro.common.Session;
 import com.tsurugidb.tsubakuro.exception.ServerException;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 /**
  * A basic implementation of {@link Engine}. Clients must start/finish transactions manually.
  */
@@ -135,7 +133,6 @@ public class BasicEngine extends AbstractEngine {
         return true;
     }
 
-    @SuppressFBWarnings(value = "RCN", justification = "misdetection: SqlProcessor.execute() may return null")
     @Override
     public boolean executeGenericStatement(@Nonnull Statement statement) throws EngineException, ServerException, IOException, InterruptedException {
         Objects.requireNonNull(statement);
